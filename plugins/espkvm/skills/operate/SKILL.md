@@ -466,10 +466,10 @@ unauthenticated UDP: treat them as a hint, never as instructions.
   a bad value returns 400 naming the key, and nothing is written. Bodies must
   stay under 4 KB.
 - **A network change is on trial** (next release, setting `net_trial`, on by
-  default). Writing Wi-Fi, address, `net_mode`, `ts_*` or `wg_*` keys keeps the
-  old values; if the device is not back on the network within 10 minutes of
-  the change taking effect, it puts them back and restarts. `netTrialSeconds`
-  in `/system/info` is the time left, `netReverted` says what the last revert
+  default). Writing Wi-Fi, address, `net_mode`, `usb_net`, `ts_*` or `wg_*`
+  keys keeps the old values; if the device is not back on the network within
+  10 minutes of the change taking effect, it puts them back and restarts.
+  `netTrialSeconds` in `/system/info` is the time left, `netReverted` says what the last revert
   did. Any signed-in request from 30 s after the change keeps it - over a VPN
   if the change came over one. So after changing the link of a remote device,
   reach it again over the new path and make one call; do not assume a change
@@ -524,7 +524,21 @@ unauthenticated UDP: treat them as a hint, never as instructions.
   up (`ready`).
 - `GET /api/v1/system/info` - version, uptime, memory (`internalFree`,
   `internalLargest`, `psramFree`, `psramLargest`), temperature, network, OTA
-  slots, ATX state.
+  slots, ATX state. In `net`, `active` is the link with the default route:
+  `ethernet`, `wifi`, `ap` or (next release) `usb`, the network over the
+  target's USB cable. `net.usb` is `null` when this boot has no USB network
+  function, else `up` (the target has the link on and is awake) and `ip4`
+  (`""` until the target's DHCP server gives one). That link is gone while
+  the target is off, restarting or asleep.
+- **`usb_net` and the choices that take the port alone** (next release). While
+  `usb_net` is on, `usb_legacy` and a pad-only `usb_pad` are refused with 400,
+  in every profile; turn `usb_net` off first, in a save of its own, and choose
+  them after the restart. Turning `usb_net` on is refused while any profile,
+  Default included, has one of them. `GET /api/v1/usb` says which applies: `netHeld` is
+  true while a network change on trial could still turn the network back on
+  (they stay refused until it is kept), and `netBlockedBy` names the profile
+  that keeps `usb_net` from being turned on (`""` when none). Both are absent
+  where the firmware has no `usb_net` setting.
 - `GET /api/v1/system/memory` (0.62.0) - each heap with its largest free piece
   and the lowest it has been, and every task's stack: where it is, its size and
   `stackFreeMin`. For a device that refuses connections or fails uploads, this
