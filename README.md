@@ -42,13 +42,14 @@ Reading the screen as text, runbooks, virtual media and power work without it.
 ## Not this repository
 
 - The firmware itself: [espkvm/espkvm](https://github.com/espkvm/espkvm)
-- An MCP server wrapping the same calls as tools, for hosts that speak MCP:
-  [espkvm/mcp](https://github.com/espkvm/mcp)
+- MCP: since firmware 0.98.0 the device serves it itself, at `/mcp`, with an
+  agent token whose scopes switch input and power on
+  ([docs](https://github.com/espkvm/espkvm/blob/main/docs/API.md#mcp-on-the-device-mcp)).
+  The old bridge, [espkvm/mcp](https://github.com/espkvm/mcp), is deprecated.
 
-The skill and the MCP server are two answers to the same question. The skill
-suits an agent that can run `curl` and wants the whole API; the MCP server suits
-a host that wants a fixed set of tools with a permission switch on input and
-power.
+The skill and MCP are two answers to the same question. The skill suits an agent
+that can run `curl` and wants the whole API. MCP suits a host that wants a fixed
+set of tools with a permission switch on input and power.
 
 ## Licence
 
